@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まるまつ丸 Web予約フォーム</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f5f8;
+    --surface: #ffffff;
+    --surface2: #f7fafc;
+    --border: #d8e4ec;
+    --border-focus: #2a9dc4;
+    --accent: #1a8ab0;
+    --accent-dark: #136e8d;
+    --accent-light: #e6f4fa;
+    --text: #1a2e3b;
+    --muted: #5a7a8e;
+    --danger: #d0485e;
+    --warn: #b07a10;
+    --success: #1e8a4a;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Sans', 'Meiryo', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 44px 16px 72px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .wrap { width: 100%; max-width: 660px; }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    margin-bottom: 32px;
+    border-radius: 22px;
+    box-shadow: 0 8px 32px rgba(26,138,176,0.22);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-img {
+    width: 100%; height: 220px;
+    object-fit: cover; object-position: center 60%;
+    display: block;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(10,40,60,0.18) 0%, rgba(10,40,60,0.72) 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    padding: 0 24px 28px;
+  }
+  .anchor { font-size: 36px; display: block; margin-bottom: 6px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+  h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: .05em; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .tagline { font-size: .82rem; color: rgba(255,255,255,.85); line-height: 1.7; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+  /* ── Notice banner ── */
+  .notice-banner {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    font-size: .81rem;
+    color: #3a5a6e;
+    line-height: 1.85;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .notice-banner strong { color: var(--text); }
+  .notice-banner a { color: var(--accent); text-decoration: none; }
+  .notice-banner a:hover { text-decoration: underline; }
+  .notice-banner .season {
+    display: block; margin-top: 10px;
+    background: #fef9ec; border: 1px solid #f0d97a;
+    border-radius: 8px; padding: 8px 12px;
+    color: var(--warn); font-size: .78rem; font-style: italic;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .card-label {
+    font-size: .68rem; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 22px;
+    display: flex; align-items: center; gap: 7px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Fields ── */
+  .field { margin-bottom: 22px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label.fl {
+    display: block; font-size: .8rem; color: var(--muted);
+    margin-bottom: 6px; font-weight: 600;
+  }
+  label.fl .req { color: var(--danger); margin-left: 3px; }
+  .hint {
+    font-size: .72rem; color: #7a9aaa; margin-top: 6px; line-height: 1.65;
+    background: var(--surface2); border-radius: 7px; padding: 8px 10px;
+  }
+
+  input[type="text"], input[type="tel"], input[type="email"], input[type="date"],
+  select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-size: .9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a7a8e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    background-color: var(--surface2); padding-right: 36px;
+  }
+  select option { background: #fff; color: var(--text); }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(26,138,176,.13);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.65; }
+
+  /* ── Radio cards ── */
+  .radio-grid { display: flex; flex-direction: column; gap: 8px; }
+  .radio-card {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+    font-size: .85rem; line-height: 1.55;
+  }
+  .radio-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: 0 2px 10px rgba(26,138,176,.1);
+  }
+  .radio-card input[type="radio"] { display: none; }
+  .dot {
+    flex-shrink: 0; margin-top: 3px;
+    width: 17px; height: 17px;
+    border: 2px solid #aec6d2;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s, background .2s;
+    background: #fff;
+  }
+  .radio-card input:checked ~ .dot {
+    border-color: var(--accent); background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,138,176,.18);
+  }
+  .radio-card input:checked ~ .dot::after {
+    content: ''; width: 6px; height: 6px; background: #fff; border-radius: 50%;
+  }
+  .radio-card:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .rc-body { display: flex; flex-direction: column; gap: 2px; }
+  .rc-title { font-weight: 600; color: var(--text); }
+  .rc-sub { font-size: .74rem; color: var(--muted); }
+
+  .service-note {
+    font-size: .74rem; color: var(--muted); margin-bottom: 10px; line-height: 1.6;
+  }
+
+  /* ── Submit ── */
+  .submit-btn {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border: none; border-radius: 12px;
+    color: #fff; font-size: 1rem; font-weight: 700;
+    letter-spacing: .06em; cursor: pointer;
+    transition: opacity .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(26,138,176,.3);
+    margin-top: 6px;
+  }
+  .submit-btn:hover { opacity: .92; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(26,138,176,.38); }
+  .submit-btn:active { transform: none; }
+  .submit-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  #status { margin-top: 14px; text-align: center; font-size: .85rem; min-height: 22px; }
+  .ok { color: var(--success); }
+  .ng { color: var(--danger); }
+  .going { color: var(--accent); }
+
+  .foot {
+    text-align: center; font-size: .71rem; color: #8aa8b8; margin-top: 24px; line-height: 1.9;
+  }
+  .foot a { color: var(--accent); text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+
+  @media (max-width: 480px) {
+    .card { padding: 18px 14px; }
+    h1 { font-size: 1.4rem; }
+    .hero { padding: 28px 18px 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <img class="hero-img" src="boat.jpg" alt="大津まるまつ丸" id="heroImg">
+    <div class="hero-overlay">
+      <span class="anchor">⚓</span>
+      <h1>まるまつ丸 Web予約フォーム</h1>
+      <p class="tagline">乗合船 / 手漕ぎボート / 仕立て船のご予約はこちらから</p>
+    </div>
+  </div>
+
+  <!-- Notice -->
+  <div class="notice-banner">
+    <p><strong>乗合船・手漕ぎボートはご予約日の7日前から予約開始です。</strong><br>
+    仕立て／貸し切り船は7日前より前もってご相談・ご予約いただけます。</p>
+    <br>
+    <p>予約状況によってはご予約なしでもご利用可能です。その場合は朝にお電話 <strong>046-843-8167</strong> でご確認ください。</p>
+    <br>
+    <p>キャンセル料はかかりませんが、急な体調不良や急用を除き、<strong>確実に釣行をご予定される日のみ</strong>ご予約をお願いいたします。週末など他のお客様をお断りしている場合もありますのでご協力よろしくお願いします。</p>
+    <span class="season">（2024.09）乗合船は土日祝に出船しておりますが、1〜3月の冬季期間は海苔養殖の兼ね合いで、土日いずれか1日のみ・出船なしの場合があります。フォームよりお気軽にお尋ねください。</span>
+    <br>
+    <p style="margin-top:10px;"><strong>こちらからのメール返答をもってご予約を確定とさせていただきます。</strong><br>
+    返答があるまで予約は確定できませんのでご了承ください。</p>
+  </div>
+
+  <form id="resForm">
+
+    <!-- 日時・サービス -->
+    <div class="card">
+      <div class="card-label">📅 ご予約希望日時とサービス</div>
+
+      <div class="field">
+        <label class="fl" for="date">計画中の乗船予定日 <span class="req">*</span></label>
+        <input type="date" id="date" name="date" required>
+        <p class="hint">毎週火曜は定休日です。乗合船・手漕ぎボートはご予約日の7日前から受付開始です。天候不良を想定した複数日ご予約（いずれかキャンセル前提）はお控えください。</p>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="time">来店予定時間 <span class="req">*</span></label>
+        <select id="time" name="time" required>
+          <option value="">-- 選択してください --</option>
+          <option>AM 5:30</option>
+          <option>AM 6:00</option>
+          <option>AM 6:30</option>
+          <option>AM 7:00</option>
+          <option>AM 7:30</option>
+          <option>AM 8:00</option>
+          <option>AM 8:30</option>
+          <option>AM 9:00</option>
+          <option>夜メバル船利用予定（17:00〜）</option>
+        </select>
+        <p class="hint">※午前アジ乗合船の場合は6時半までのご到着をお勧めします。</p>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="pax">ご利用予定人数 <span class="req">*</span></label>
+        <select id="pax" name="pax" required>
+          <option value="">-- 選択してください --</option>
+          <option>1名</option>
+          <option>2名</option>
+          <option>3名</option>
+          <option>4名</option>
+          <option>5名</option>
+          <option>6名</option>
+          <option>7名</option>
+          <option>8名</option>
+          <option>9名以上（下のコメント欄にご要望をご記入ください）</option>
+        </select>
+        <p class="hint">乗合船の場合は<strong>釣り竿を出す人数</strong>を選択してください。1人で釣りを出来ない小さなお子さんの同乗者は含めず、下の備考欄に記載してください。手漕ぎボートを複数ご利用予定の方は備考欄に<strong>必要ボート数</strong>をご記入ください。</p>
+      </div>
+
+      <div class="field">
+        <label class="fl">計画中の乗船サービス <span class="req">*</span></label>
+        <p class="service-note">※仕立て（貸切）船でショート船・一日船・人数のご相談など選択肢にない場合は備考欄でご相談ください。</p>
+        <div class="radio-grid" id="serviceGroup">
+          <label class="radio-card">
+            <input type="radio" name="service" value="真アジ乗合船 午前 (7:15-11:15) 土日祝" required>
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">真アジ乗合船 午前 (7:15–11:15)　土日祝</span>
+              <span class="rc-sub">一般 7,000円 ／ 女性・中学生・小学生 事前予約割引あり</span>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="service" value="真アジ乗合船 午前 (7:15-11:15) 平日（4月〜10月）">
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">真アジ乗合船 午前 (7:15–11:15)　平日（4〜10月）</span>
+              <span class="rc-sub">一般 7,000円 ／ レディース・中学生・小学生割引あり（3名以上から出船）</span>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="service" value="真アジ船 午後 (11:45-16:15) 土日祝（4月〜10月）">
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">真アジ船 午後 (11:45–16:15)　土日祝（4〜10月）</span>
+              <span class="rc-sub">一般 7,000円（4名以上から出船）</span>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="service" value="手漕ぎボート 一日 (7:00-15:00)">
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">手漕ぎボート 一日 (7:00–15:00)</span>
+              <span class="rc-sub">1人乗り 4,500円 / 2人乗り 5,000円　※15時までにボートから完全撤収</span>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="service" value="真アジ仕立て船（貸切）午前 (7:15-11:15)">
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">真アジ仕立て船（貸切）午前 (7:15–11:15)</span>
+              <span class="rc-sub">平日 35,000円（5名まで） / 土日祝 70,000円（10名まで）</span>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="service" value="夜メバル船 (18:00-21:00) 夏季6〜8月">
+            <span class="dot"></span>
+            <span class="rc-body">
+              <span class="rc-title">夜メバル船 (18:00–21:00)　夏季 6〜8月のみ</span>
+              <span class="rc-sub">一般 7,000円</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="notes">その他・ご質問など</label>
+        <textarea id="notes" name="notes" placeholder="ボート数、貸竿本数、小さなお子さま同乗、事前予約割引対象者、エサ購入希望などご記入ください。"></textarea>
+        <p class="hint">
+          【釣り船】 貸竿ご利用希望本数 / 小さなお子さまの同乗（1名につき1人まで・2,000円） / 事前予約割引対象者（女性・中学生 1,000円引き、小学生 3,000円引き）<br>
+          【手漕ぎボート】 複数ハイご利用の場合はボート数 / 冬季（12〜3月）エサ希望：アミコマセ・イワシミンチ 各500円（前日12時までのご予約のみ対応可）
+        </p>
+      </div>
+    </div>
+
+    <!-- お客様情報 -->
+    <div class="card">
+      <div class="card-label">👤 お客様のご連絡先</div>
+
+      <div class="field">
+        <label class="fl" for="name">ご予約名 <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="例：山田 太郎" required>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="tel">電話番号 <span class="req">*</span></label>
+        <input type="tel" id="tel" name="tel" placeholder="例：090-1234-5678" required>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="email">メールアドレス</label>
+        <input type="email" id="email" name="email" placeholder="例：example@email.com">
+        <p class="hint">⚠️ 入力間違いが多発しております。<strong>半角文字</strong>で再度ご確認の上ご入力ください。</p>
+      </div>
+
+      <div class="field">
+        <label class="fl">ご希望のご連絡手段</label>
+        <div class="radio-grid">
+          <label class="radio-card">
+            <input type="radio" name="contact" value="Eメール（推奨）">
+            <span class="dot"></span>
+            <span class="rc-body"><span class="rc-title">Eメール（推奨）</span></span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="contact" value="電話番号メッセージ SMS（Eメールがない場合）">
+            <span class="dot"></span>
+            <span class="rc-body"><span class="rc-title">電話番号メッセージ SMS（Eメールがない場合）</span></span>
+          </label>
+        </div>
+        <p class="hint">お店からの返答をもって予約確定となります。返信まで1〜2日ほどいただく場合があります。</p>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">予約を送信する</button>
+    <div id="status"></div>
+
+  </form>
+
+  <div class="foot">
+    キャンセル料はかかりません。確実に釣行をご予定される日のみご予約ください。<br>
+    日中急を要さないお問い合わせは <a href="https://forms.gle/hma33M5CVugzvon9A" target="_blank">お問い合わせフォーム</a> をご利用ください。<br>
+    海苔商品のお取り寄せは <a href="https://www.marumatsumaru.com/shop" target="_blank">ウェブショップ</a> または <a href="https://forms.gle/hma33M5CVugzvon9A" target="_blank">お問い合わせフォーム</a> からどうぞ。
+  </div>
+
+</div>
+<script>
+  // 船の画像をBase64で読み込んでヒーローに表示
+  // GitHub Pages運用時は boat.jpg を同じフォルダに置くか、下記URLを書き換えてください
+  // 例: document.getElementById('heroImg').src = 'images/boat.jpg';
+
+  const GAS_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+
+  const form   = document.getElementById("resForm");
+  const btn    = document.getElementById("submitBtn");
+  const status = document.getElementById("status");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const serviceVal = document.querySelector('input[name="service"]:checked');
+    if (!serviceVal) {
+      status.className = "ng";
+      status.textContent = "❌ 乗船サービスを選択してください。";
+      return;
+    }
+    const payload = {
+      date:      document.getElementById("date").value,
+      time:      document.getElementById("time").value,
+      pax:       document.getElementById("pax").value,
+      service:   serviceVal.value,
+      notes:     document.getElementById("notes").value,
+      name:      document.getElementById("name").value,
+      tel:       document.getElementById("tel").value,
+      email:     document.getElementById("email").value,
+      contact:   (document.querySelector('input[name="contact"]:checked') || {}).value || "",
+      timestamp: new Date().toLocaleString("ja-JP")
+    };
+    btn.disabled = true;
+    status.className = "going";
+    status.textContent = "送信中...";
+    try {
+      await fetch(GAS_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      status.className = "ok";
+      status.textContent = "✅ 送信が完了しました。メールにてご返答いたしますのでお待ちください。";
+      form.reset();
+    } catch (err) {
+      status.className = "ng";
+      status.textContent = "❌ 送信に失敗しました。時間をおいて再度お試しいただくか、お電話 046-843-8167 までご連絡ください。";
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
